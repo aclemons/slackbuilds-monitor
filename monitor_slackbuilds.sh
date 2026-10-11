@@ -23,6 +23,10 @@
 set -e
 set -o pipefail
 
+curl_fetch() {
+  curl -f -s -S --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 180 "$@"
+}
+
 w3m_fetch() {
   w3m -T text/html  -o frame=0 -o meta_refresh=0 -o auto_image=0 -dump "$1"
 }
@@ -113,7 +117,7 @@ fi
   fi
 
   if [[ $PRGNAM == binfmt-support ]] ; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" "https://gitlab.com/api/v4/projects/22757105/repository/tags" | jq -r '.[0] | .name')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/22757105/repository/tags" | jq -r '.[0] | .name')"
   elif [[ $PRGNAM == eclipse-cpp ]] || [[ $PRGNAM == eclipse-java ]] || [[ $PRGNAM == eclipse-jee ]] || [[ $PRGNAM == eclipse-php ]] ; then
     CURRENT="$(w3m_fetch "https://www.eclipse.org/downloads/packages/" | sed '/^Eclipse /!d' | sed -n '/^Eclipse IDE.*Packages/p' | sed 's/^Eclipse \(.*\) R Packages.*$/\1/;s/-//g;s/IDE //')"
 
@@ -125,47 +129,47 @@ fi
   elif [[ $PRGNAM == emailrelay ]]; then
     CURRENT="$(w3m_fetch "https://sourceforge.net/projects/emailrelay/files/emailrelay/" | sed -n '/^     Name/,$p' | sed -n '3p' | sed 's/^[[:space:]]*//' | sed 's/\([^ ]*\).*$/\1/')"
   elif [[ $PRGNAM == forgejo-cli ]]; then
-    CURRENT="$(curl -s -f https://codeberg.org/api/v1/repos/forgejo-contrib/forgejo-cli/tags | jq -r '.[0] | .name' | sed 's/^v//')"
+    CURRENT="$(curl_fetch https://codeberg.org/api/v1/repos/forgejo-contrib/forgejo-cli/tags | jq -r '.[0] | .name' | sed 's/^v//')"
   elif [[ $PRGNAM == gajim ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" "https://gitlab.com/api/v4/projects/86419190/repository/tags" | jq -r '.[0] | .name')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/86419190/repository/tags" | jq -r '.[0] | .name')"
   elif [[ $PRGNAM == gitlab-cli ]] ; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" "https://gitlab.com/api/v4/projects/34675721/repository/tags" | jq -r '.[0] | .name' | sed 's/^v//')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/34675721/repository/tags" | jq -r '.[0] | .name' | sed 's/^v//')"
   elif [[ $PRGNAM == gopls ]]; then
     CURRENT="$(w3m_fetch https://pkg.go.dev/golang.org/x/tools/gopls?tab=versions | sed -n '/Versions in this module/,$p' | sed 's/^v0$//' | sed -n '/^v/{s/^v//p;q}')"
   elif [[ $PRGNAM == jenkins ]]; then
     CURRENT="$(w3m_fetch "https://mirrors.jenkins.io/war-stable/" | sed '1,/^Parent Directory/d' | sed '1d' | sed -n '1p' | cut -d' ' -f1 | sed 's/\/$//')"
   elif case "$PRGNAM" in haskell-*) true ;; pandoc) true ;; *) false ;; esac; then
     HACKAGENAME="${PRGNAM#"haskell-"}"
-    CURRENT="$(xmllint --xpath "string((//*[local-name()='item']/*[local-name()='title']/text())[1])" <(curl -f -s "https://hackage.haskell.org/package/$HACKAGENAME.rss") | cut -d ' ' -f1)"
+    CURRENT="$(xmllint --xpath "string((//*[local-name()='item']/*[local-name()='title']/text())[1])" <(curl_fetch "https://hackage.haskell.org/package/$HACKAGENAME.rss") | cut -d ' ' -f1)"
     CURRENT="${CURRENT#"$HACKAGENAME"-}"
   elif [[ $PRGNAM == pre-commit ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" https://pypi.org/pypi/pre-commit/json | jq -r '.info.version')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" https://pypi.org/pypi/pre-commit/json | jq -r '.info.version')"
   elif [[ $PRGNAM == python-axolotl-curve25519 ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" https://pypi.org/pypi/python-axolotl-curve25519/json | jq -r '.info.version')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" https://pypi.org/pypi/python-axolotl-curve25519/json | jq -r '.info.version')"
   elif [[ $PRGNAM == python3-cfgv ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" https://pypi.org/pypi/cfgv/json | jq -r '.info.version')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" https://pypi.org/pypi/cfgv/json | jq -r '.info.version')"
   elif [[ $PRGNAM == python3-identify ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" https://pypi.org/pypi/identify/json | jq -r '.info.version')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" https://pypi.org/pypi/identify/json | jq -r '.info.version')"
   elif [[ $PRGNAM == python-jeepney ]] || [[ $PRGNAM == python-css-parser ]] || [[ $PRGNAM == rfc6555 ]] ; then
     PYNAME="${PRGNAM#"python-"}"
-    CURRENT="$(curl -f -s -H "Accept: application/json" "https://pypi.org/pypi/$PYNAME/json" | jq -r '.info.version')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" "https://pypi.org/pypi/$PYNAME/json" | jq -r '.info.version')"
   elif [[ $PRGNAM == python-nbxmpp ]]; then
-    CURRENT="$(curl -f -s -H "Accept: application/json" "https://gitlab.com/api/v4/projects/86419220/repository/tags" | jq -r '.[0] | .name')"
+    CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/86419220/repository/tags" | jq -r '.[0] | .name')"
   elif case "$PRGNAM" in rubygem*) true ;; *) false ;; esac; then
     GEMNAME="${PRGNAM#"rubygem-"}"
-    CURRENT="$(curl -f -s "https://rubygems.org/api/v1/gems/$GEMNAME.json" | jq -r '.version')"
+    CURRENT="$(curl_fetch "https://rubygems.org/api/v1/gems/$GEMNAME.json" | jq -r '.version')"
   elif [[ $PRGNAM == run-one ]]; then
     CURRENT="$(w3m_fetch "https://launchpad.net/run-one/+download" | sed '/^[[:digit:]\.]* release from the .* series/!d' | head -n1 | sed 's/^\([[:digit:]\.]*\) .*$/\1/')"
   elif [[ $PRGNAM == stfl ]]; then
-    CURRENT="$(curl -f -s -H "User-Agent: firefox" -H 'Accept: application/json' https://repology.org/api/v1/project/stfl | jq -r '.[].version' | sort -u | sort -V | grep -v r4 | grep -v bbb2404 | grep -v unstable | sed -n '$p' || true)"
+    CURRENT="$(curl_fetch -H "User-Agent: firefox" -H 'Accept: application/json' https://repology.org/api/v1/project/stfl | jq -r '.[].version' | sort -u | sort -V | grep -v r4 | grep -v bbb2404 | grep -v unstable | sed -n '$p' || true)"
   elif [[ $PRGNAM == t-prot ]]; then
     CURRENT="$(w3m_fetch "http://www.escape.de/~tolot/mutt/t-prot/downloads/" | sed '/t-prot-/!d' | tail -n1 | sed 's/.*t-prot-\(.*\)\.tar\.gz.*/\1/')"
   elif [[ $PRGNAM == vuescan ]]; then
-    CURRENT="$(curl -f -s https://raw.githubusercontent.com/Homebrew/homebrew-cask/master/Casks/v/vuescan.rb | sed -n '/version /p' | sed "s/^[[:space:]]*//;s/'//g" | sed 's/"//g' | cut -d ' ' -f2)"
+    CURRENT="$(curl_fetch https://raw.githubusercontent.com/Homebrew/homebrew-cask/master/Casks/v/vuescan.rb | sed -n '/version /p' | sed "s/^[[:space:]]*//;s/'//g" | sed 's/"//g' | cut -d ' ' -f2)"
   elif [[ $PRGNAM =~ ^zulu-openjdk[0-9]+$ ]] ; then
     MAJOR="${PRGNAM#zulu-openjdk}"
     CURRENT="$(
-      curl -f -s -S "https://api.azul.com/metadata/v1/zulu/packages/?java_version=$MAJOR&os=linux-glibc&arch=x86&hw_bitness=64&archive_type=tar.gz&java_package_type=jdk&javafx_bundled=false&release_status=ga&availability_types=CA&latest=true" |
+      curl_fetch "https://api.azul.com/metadata/v1/zulu/packages/?java_version=$MAJOR&os=linux-glibc&arch=x86&hw_bitness=64&archive_type=tar.gz&java_package_type=jdk&javafx_bundled=false&release_status=ga&availability_types=CA&latest=true" |
         jq -er '
           [.[] | select(.name | test("-ca-jdk.*-linux_x64\\.tar\\.gz$"))]
           | if length == 0 then error("No matching Zulu JDK")
@@ -303,7 +307,7 @@ fi
       REPO="mononoki"
     fi
 
-    JSON="$(curl -f --header "Authorization: Bearer $GITHUB_TOKEN" -s -H "Accept: application/json" "https://api.github.com/repos/$USER/$REPO/$RESOURCE?per_page=100")"
+    JSON="$(curl_fetch --header "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/json" "https://api.github.com/repos/$USER/$REPO/$RESOURCE?per_page=100")"
 
     if [[ $REPO == alacritty ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-rc") | not))')"
