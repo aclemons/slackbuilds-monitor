@@ -52,10 +52,20 @@ if [[ -z $MAINTAINER ]] ; then
 fi
 
 {
-    find "$MYSLACKBUILDS_DIR" -name \*.info -maxdepth 3 -print
-    find "$HINTS_DIR" -name \*.hint -maxdepth 3 -print
-    find "$SLACKBUILDS_DIR" -name \*.info -maxdepth 3 -exec sh -c "i=\"\$1\"; grep -i \"$MAINTAINER\" \"\$i\" > /dev/null" _ {} \; -print
-} | while read -r project ; do
+    find "$MYSLACKBUILDS_DIR" -maxdepth 3 -name \*.info -print0
+    find "$HINTS_DIR" -maxdepth 3 -name \*.hint -print0
+    find "$SLACKBUILDS_DIR" -maxdepth 3 -name \*.info -print0 |
+      while IFS= read -r -d '' info ; do
+        if grep -Fi -- "$MAINTAINER" "$info" > /dev/null ; then
+          printf '%s\0' "$info"
+        else
+          status=$?
+          if [[ $status != 1 ]] ; then
+            exit "$status"
+          fi
+        fi
+      done
+} | while IFS= read -r -d '' project ; do
 
   VERSION=
   PRGNAM=
