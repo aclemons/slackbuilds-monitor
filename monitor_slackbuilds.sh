@@ -359,6 +359,11 @@ fi
     fi
   fi
 
+  if [[ -z ${CURRENT//[[:space:]]/} ]] || [[ $CURRENT == null ]] ; then
+    >&2 printf "Could not determine latest version for %s.\n" "$PRGNAM"
+    exit 1
+  fi
+
   if [[ $VERSION != "$CURRENT" ]] ; then
     >&2 printf "Update detected for %s. New Version '%s'\\n" "$PRGNAM" "$CURRENT"
   fi
