@@ -79,30 +79,25 @@ fi
     PRGNAM="$FILENAME"
   fi
 
-  if [[ $PRGNAM == henplus ]] || [[ $PRGNAM == vacation ]] || [[ $PRGNAM == picasa ]] || [[ $PRGNAM == sof-firmware ]] || [[ $PRGNAM == pyenv ]] || [[ $PRGNAM == t-prot ]] ; then
-    continue
-  fi
+  case $PRGNAM in
+    henplus|vacation|picasa|sof-firmware|pyenv|t-prot)
+      continue
+      ;;
+    python2-setuptools-scm|python2-pkgconfig)
+      # pinned to last version which supported python2.
+      continue
+      ;;
+    *l10n*|prosody-mod-*)
+      # handled separately
+      continue
+      ;;
+  esac
 
-  if [[ $PRGNAM == haskell-* ]] && [[ $PRGNAM != haskell-ShellCheck ]] && [[ $WITH_HASKELL != "yes" ]] ; then
-    continue
-  fi
-
-  if [[ $PRGNAM == happy ]] && [[ $WITH_HASKELL != "yes" ]] ; then
-    continue
-  fi
-
-  if [[ $PRGNAM == ghc ]] && [[ $WITH_HASKELL != "yes" ]] ; then
-    continue
-  fi
-
-  # pinned to last version which supported python2.
-  if [[ $PRGNAM == python2-setuptools-scm ]] || [[ $PRGNAM == python2-pkgconfig ]] ; then
-    continue
-  fi
-
-  # handled separately
-  if case "$PRGNAM" in *l10n*) true ;; prosody-mod-*) true ;; *) false ;; esac; then
-    continue
+  if [[ $WITH_HASKELL != "yes" ]] ; then
+    case $PRGNAM in
+      haskell-ShellCheck) ;;
+      haskell-*|happy|ghc) continue ;;
+    esac
   fi
 
   if [[ $EXTENSION == hint ]] ; then
@@ -162,8 +157,6 @@ fi
     CURRENT="$(w3m_fetch "https://launchpad.net/run-one/+download" | sed '/^[[:digit:]\.]* release from the .* series/!d' | head -n1 | sed 's/^\([[:digit:]\.]*\) .*$/\1/')"
   elif [[ $PRGNAM == stfl ]]; then
     CURRENT="$(curl_fetch -H "User-Agent: firefox" -H 'Accept: application/json' https://repology.org/api/v1/project/stfl | jq -r '.[].version' | sort -u | sort -V | grep -v r4 | grep -v bbb2404 | grep -v unstable | sed -n '$p' || true)"
-  elif [[ $PRGNAM == t-prot ]]; then
-    CURRENT="$(w3m_fetch "http://www.escape.de/~tolot/mutt/t-prot/downloads/" | sed '/t-prot-/!d' | tail -n1 | sed 's/.*t-prot-\(.*\)\.tar\.gz.*/\1/')"
   elif [[ $PRGNAM == vuescan ]]; then
     CURRENT="$(curl_fetch https://raw.githubusercontent.com/Homebrew/homebrew-cask/master/Casks/v/vuescan.rb | sed -n '/version /p' | sed "s/^[[:space:]]*//;s/'//g" | sed 's/"//g' | cut -d ' ' -f2)"
   elif [[ $PRGNAM =~ ^zulu-openjdk[0-9]+$ ]] ; then
