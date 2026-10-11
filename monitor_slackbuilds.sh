@@ -75,7 +75,7 @@ fi
     PRGNAM="$FILENAME"
   fi
 
-  if [[ $PRGNAM == henplus ]] || [[ $PRGNAM == vacation ]] || [[ $PRGNAM == picasa ]] || [[ $PRGNAM == sof-firmware ]] || [[ $PRGNAM == zulu-openjdk8 ]] || [[ $PRGNAM == zulu-openjdk11 ]] || [[ $PRGNAM == zulu-openjdk17 ]] || [[ $PRGNAM == zulu-openjdk21 ]] || [[ $PRGNAM == zulu-openjdk6 ]] || [[ $PRGNAM == zulu-openjdk7 ]] || [[ $PRGNAM == pyenv ]] || [[ $PRGNAM == t-prot ]] || [[ $PRGNAM == zulu-openjdk25 ]] ; then
+  if [[ $PRGNAM == henplus ]] || [[ $PRGNAM == vacation ]] || [[ $PRGNAM == picasa ]] || [[ $PRGNAM == sof-firmware ]] || [[ $PRGNAM == pyenv ]] || [[ $PRGNAM == t-prot ]] ; then
     continue
   fi
 
@@ -162,6 +162,17 @@ fi
     CURRENT="$(w3m_fetch "http://www.escape.de/~tolot/mutt/t-prot/downloads/" | sed '/t-prot-/!d' | tail -n1 | sed 's/.*t-prot-\(.*\)\.tar\.gz.*/\1/')"
   elif [[ $PRGNAM == vuescan ]]; then
     CURRENT="$(curl -f -s https://raw.githubusercontent.com/Homebrew/homebrew-cask/master/Casks/v/vuescan.rb | sed -n '/version /p' | sed "s/^[[:space:]]*//;s/'//g" | sed 's/"//g' | cut -d ' ' -f2)"
+  elif [[ $PRGNAM =~ ^zulu-openjdk[0-9]+$ ]] ; then
+    MAJOR="${PRGNAM#zulu-openjdk}"
+    CURRENT="$(
+      curl -f -s -S "https://api.azul.com/metadata/v1/zulu/packages/?java_version=$MAJOR&os=linux-glibc&arch=x86&hw_bitness=64&archive_type=tar.gz&java_package_type=jdk&javafx_bundled=false&release_status=ga&availability_types=CA&latest=true" |
+        jq -er '
+          [.[] | select(.name | test("-ca-jdk.*-linux_x64\\.tar\\.gz$"))]
+          | if length == 0 then error("No matching Zulu JDK")
+            else max_by(.java_version) | .java_version | join(".")
+            end
+        '
+    )"
   else
     USER="$(
       case $PRGNAM in
