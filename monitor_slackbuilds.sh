@@ -271,90 +271,91 @@ fi
       esac
     )"
 
-    if [[ $PRGNAM == bukubrow ]]; then
-      PRGNAM="bukubrow-host"
-    elif [[ $PRGNAM == ddbsh ]]; then
-      PRGNAM="dynamodb-shell"
-    elif [[ $PRGNAM == docker-buildx ]]; then
-      PRGNAM="buildx"
-    elif [[ $PRGNAM == docker-cli ]]; then
-      PRGNAM="cli"
-    elif [[ $PRGNAM == docker ]]; then
-      PRGNAM="moby"
-    elif [[ $PRGNAM == hadolint-bin ]]; then
-      PRGNAM="hadolint"
-    elif [[ $PRGNAM == fleet-bin ]]; then
-      PRGNAM="fleet"
-    elif [[ $PRGNAM == libreadline-java ]]; then
-      PRGNAM="java-readline"
-    elif [[ $PRGNAM == node-xoauth2 ]]; then
-      PRGNAM="xoauth2"
-    elif [[ $PRGNAM == osquery-bin ]]; then
-      PRGNAM=osquery
-    elif [[ $PRGNAM == python-unicodedata2 ]] || [[ $PRGNAM == python-argopt ]] || [[ $PRGNAM == python-precis-i18n ]] || [[ $PRGNAM == python2-selectors2 ]] ; then
-      PRGNAM=${PRGNAM#python-}
-      PRGNAM=${PRGNAM#python2-}
-      if [[ $PRGNAM == precis-i18n ]] ; then
-        PRGNAM=precis_i18n
+    REPO="$PRGNAM"
+    if [[ $REPO == bukubrow ]]; then
+      REPO="bukubrow-host"
+    elif [[ $REPO == ddbsh ]]; then
+      REPO="dynamodb-shell"
+    elif [[ $REPO == docker-buildx ]]; then
+      REPO="buildx"
+    elif [[ $REPO == docker-cli ]]; then
+      REPO="cli"
+    elif [[ $REPO == docker ]]; then
+      REPO="moby"
+    elif [[ $REPO == hadolint-bin ]]; then
+      REPO="hadolint"
+    elif [[ $REPO == fleet-bin ]]; then
+      REPO="fleet"
+    elif [[ $REPO == libreadline-java ]]; then
+      REPO="java-readline"
+    elif [[ $REPO == node-xoauth2 ]]; then
+      REPO="xoauth2"
+    elif [[ $REPO == osquery-bin ]]; then
+      REPO=osquery
+    elif [[ $REPO == python-unicodedata2 ]] || [[ $REPO == python-argopt ]] || [[ $REPO == python-precis-i18n ]] || [[ $REPO == python2-selectors2 ]] ; then
+      REPO=${REPO#python-}
+      REPO=${REPO#python2-}
+      if [[ $REPO == precis-i18n ]] ; then
+        REPO=precis_i18n
       fi
-    elif [[ $PRGNAM == svn-all-fast-export ]]; then
-      PRGNAM="svn2git"
-    elif [[ $PRGNAM == ttf-mononoki ]]; then
-      PRGNAM="mononoki"
+    elif [[ $REPO == svn-all-fast-export ]]; then
+      REPO="svn2git"
+    elif [[ $REPO == ttf-mononoki ]]; then
+      REPO="mononoki"
     fi
 
-    JSON="$(curl -f --header "Authorization: Bearer $GITHUB_TOKEN" -s -H "Accept: application/json" "https://api.github.com/repos/$USER/$PRGNAM/$RESOURCE?per_page=100")"
+    JSON="$(curl -f --header "Authorization: Bearer $GITHUB_TOKEN" -s -H "Accept: application/json" "https://api.github.com/repos/$USER/$REPO/$RESOURCE?per_page=100")"
 
-    if [[ $PRGNAM == alacritty ]]; then
+    if [[ $REPO == alacritty ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-rc") | not))')"
-    elif [[ $PRGNAM == buildx ]]; then
+    elif [[ $REPO == buildx ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | contains("-rc") | not))')"
-    elif [[ $PRGNAM == dropbear ]] ; then
+    elif [[ $REPO == dropbear ]] ; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | startswith("DROPBEAR_")))')"
-    elif [[ $PRGNAM == fwupd ]]; then
+    elif [[ $REPO == fwupd ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | startswith("fwupd_") | not))')"
-    elif [[ $PRGNAM == noto-emoji ]]; then
+    elif [[ $REPO == noto-emoji ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | startswith("v201") or startswith("v202") | not))')"
-    elif [[ $PRGNAM == pnpm ]]; then
+    elif [[ $REPO == pnpm ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-alpha") or contains("-rc") or contains("-beta") | not))')"
-    elif [[ $PRGNAM == python-axolotl ]]; then
+    elif [[ $REPO == python-axolotl ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name == "v0.1.6" | not))')"
-    elif [[ $PRGNAM == osquery ]]; then
+    elif [[ $REPO == osquery ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.prerelease != true))')"
-    elif [[ $PRGNAM == terraform-ls ]]; then
+    elif [[ $REPO == terraform-ls ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-beta") | not))')"
     fi
 
     CURRENT="$(printf '%s\n' "$JSON" | jq -r "first | .$FIELD" | sed 's/^v//')"
 
-    if [[ $PRGNAM == appstream-glib ]] ; then
+    if [[ $REPO == appstream-glib ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | sed -e 's/^appstream_glib_//' -e 's/_/./g')"
-    elif [[ $PRGNAM == disper ]] ; then
+    elif [[ $REPO == disper ]] ; then
       CURRENT="${CURRENT#disper-}"
-    elif [[ $PRGNAM == dropbear ]] ; then
+    elif [[ $REPO == dropbear ]] ; then
       CURRENT="${CURRENT#DROPBEAR_}"
-    elif [[ $PRGNAM == fleet ]] ; then
+    elif [[ $REPO == fleet ]] ; then
       CURRENT="${CURRENT#fleet-v}"
-    elif [[ $PRGNAM == slack-libpurple ]] || [[ $PRGNAM == early-ssh ]] ; then
+    elif [[ $REPO == slack-libpurple ]] || [[ $REPO == early-ssh ]] ; then
       CURRENT="git$(printf "%s\\n" "$CURRENT" | sed -e 's/^\(.\{7\}\).*/\1/')"
-    elif case "$PRGNAM" in kde1-*) true ;; *) false;; esac ; then
+    elif case "$REPO" in kde1-*) true ;; *) false;; esac ; then
       CURRENT="1.1.2.git$(printf "%s\\n" "$CURRENT" | sed -e 's/^\(.\{7\}\).*/\1/')"
-    elif [[ $PRGNAM == moby ]] ; then
+    elif [[ $REPO == moby ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | sed 's/^docker-v//')"
-    elif [[ $PRGNAM == newsboat ]] ; then
+    elif [[ $REPO == newsboat ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | sed 's/^r//')"
-    elif [[ $PRGNAM == noto-emoji ]] ; then
+    elif [[ $REPO == noto-emoji ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | sed 's/unicode13//' | tr -d -)"
       if [[ $CURRENT == "20200916_1" ]] ; then
         CURRENT="20200916"
       fi
-    elif [[ $PRGNAM == qt1 ]] ; then
+    elif [[ $REPO == qt1 ]] ; then
       CURRENT="1.45.git$(printf "%s\\n" "$CURRENT" | sed -e 's/^\(.\{7\}\).*/\1/')"
-    elif [[ $PRGNAM == slackroll ]] ; then
+    elif [[ $REPO == slackroll ]] ; then
       CURRENT="v$CURRENT"
-    elif [[ $PRGNAM == sslscan ]] ; then
+    elif [[ $REPO == sslscan ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | sed 's/-rbsec$//' | sed 's/-beta/_beta/')"
-    elif [[ $PRGNAM == unicodedata2 ]] ; then
+    elif [[ $REPO == unicodedata2 ]] ; then
       CURRENT="$(printf '%s\n' "$CURRENT" | tr - _)"
     fi
   fi
