@@ -101,6 +101,9 @@ fi
       # handled separately
       continue
       ;;
+    zulu-openjdk6|zulu-openjdk7)
+      continue
+      ;;
   esac
 
   if [[ $WITH_HASKELL != "yes" ]] ; then
