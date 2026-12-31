@@ -137,7 +137,11 @@ fi
   elif [[ $PRGNAM == emailrelay ]]; then
     CURRENT="$(w3m_fetch "https://sourceforge.net/projects/emailrelay/files/emailrelay/" | sed -n '/^     Name/,$p' | sed -n '3p' | sed 's/^[[:space:]]*//' | sed 's/\([^ ]*\).*$/\1/')"
   elif [[ $PRGNAM == forgejo-cli ]]; then
-    CURRENT="$(curl_fetch https://codeberg.org/api/v1/repos/forgejo-contrib/forgejo-cli/tags | jq -r '.[0] | .name' | sed 's/^v//')"
+    # don't fail the whole run if codeberg.org is down
+    if ! CURRENT="$(curl_fetch https://codeberg.org/api/v1/repos/forgejo-contrib/forgejo-cli/tags | jq -r '.[0] | .name' | sed 's/^v//')" || [[ -z ${CURRENT//[[:space:]]/} ]] || [[ $CURRENT == null ]] ; then
+      printf "Latest version of %s: unknown (codeberg lookup failed)\n" "$PRGNAM"
+      continue
+    fi
   elif [[ $PRGNAM == gajim ]]; then
     CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/86419190/repository/tags" | jq -r '.[0] | .name')"
   elif [[ $PRGNAM == gitlab-cli ]] ; then
