@@ -222,6 +222,7 @@ fi
                    kde1-*|qt1) printf "%s\\n" "KDE" ;;
              libreadline-java) printf "%s\\n" "aclemons" ;;
                       libjcat) printf "%s\\n" "hughsie" ;;
+                    libpathrs) printf "%s\\n" "cyphar" ;;
                     libsmbios) printf "%s\\n" "dell" ;;
                       libxmlb) printf "%s\\n" "hughsie" ;;
                      newsboat) printf "%s\\n" "newsboat" ;;
