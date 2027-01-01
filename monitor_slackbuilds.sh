@@ -247,6 +247,7 @@ fi
                         rtw88) printf "%s\\n" "lwfinger" ;;
                       ripgrep) printf "%s\\n" "BurntSushi" ;;
                        rlwrap) printf "%s\\n" "hanslub42" ;;
+                  rootlesskit) printf "%s\\n" "rootless-containers" ;;
                          runc) printf "%s\\n" "opencontainers" ;;
                        rustup) printf "%s\\n" "rust-lang" ;;
                     slackroll) printf "%s\\n" "slackroll" ;;
