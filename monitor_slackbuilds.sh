@@ -229,6 +229,7 @@ fi
                  node-xoauth2) printf "%s\\n" "andris9" ;;
                    noto-emoji) printf "%s\\n" "googlefonts" ;;
                   osquery-bin) printf "%s\\n" "osquery" ;;
+                 pay-respects) printf "%s\\n" "iffse" ;;
                          pnpm) printf "%s\\n" "pnpm" ;;
                          prek) printf "%s\\n" "j178" ;;
                 python-argopt) printf "%s\\n" "casperdcl" ;;
@@ -271,7 +272,7 @@ fi
     )"
 
     case $PRGNAM in
-      appstream-glib|css-parser|disper|docker-cli|dropbear|exa|fwupd|fzf|imapfilter|jsawk|json-parser|libreadline-java|libjcat|libxmlb|newsboat|node-xoauth2|noto-emoji|python-axolotl|python-mysql-replication|qtpass|ruby-build|rustup|sslscan|svn-all-fast-export|slackrepo*|tagainijisho|unison|vtcol|skim)
+      appstream-glib|css-parser|disper|docker-cli|dropbear|exa|fwupd|fzf|imapfilter|jsawk|json-parser|libreadline-java|libjcat|libxmlb|newsboat|node-xoauth2|noto-emoji|pay-respects|python-axolotl|python-mysql-replication|qtpass|ruby-build|rustup|sslscan|svn-all-fast-export|slackrepo*|tagainijisho|unison|vtcol|skim)
         RESOURCE=tags
         FIELD=name
         ;;
