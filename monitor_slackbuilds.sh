@@ -127,7 +127,11 @@ fi
   if [[ $PRGNAM == binfmt-support ]] ; then
     CURRENT="$(curl_fetch -H "Accept: application/json" "https://gitlab.com/api/v4/projects/22757105/repository/tags" | jq -r '.[0] | .name')"
   elif [[ $PRGNAM == eclipse-cpp ]] || [[ $PRGNAM == eclipse-java ]] || [[ $PRGNAM == eclipse-jee ]] || [[ $PRGNAM == eclipse-php ]] ; then
-    CURRENT="$(w3m_fetch "https://www.eclipse.org/downloads/packages/" | sed '/^Eclipse /!d' | sed -n '/^Eclipse IDE.*Packages/p' | sed 's/^Eclipse \(.*\) R Packages.*$/\1/;s/-//g;s/IDE //')"
+    # don't fail the whole run if eclipse.org is down or showing its maintenance page
+    if ! CURRENT="$(w3m_fetch "https://www.eclipse.org/downloads/packages/" | sed '/^Eclipse /!d' | sed -n '/^Eclipse IDE.*Packages/p' | sed 's/^Eclipse \(.*\) R Packages.*$/\1/;s/-//g;s/IDE //')" || [[ -z ${CURRENT//[[:space:]]/} ]] ; then
+      printf "Latest version of %s: unknown (eclipse lookup failed)\n" "$PRGNAM"
+      continue
+    fi
 
     if [[ $CURRENT == "202606" ]] ; then
       CURRENT="4.40"
