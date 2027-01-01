@@ -173,7 +173,7 @@ fi
   elif [[ $PRGNAM == run-one ]]; then
     CURRENT="$(w3m_fetch "https://launchpad.net/run-one/+download" | sed '/^[[:digit:]\.]* release from the .* series/!d' | head -n1 | sed 's/^\([[:digit:]\.]*\) .*$/\1/')"
   elif [[ $PRGNAM == stfl ]]; then
-    CURRENT="$(curl_fetch -H "User-Agent: firefox" -H 'Accept: application/json' https://repology.org/api/v1/project/stfl | jq -r '.[].version' | sort -u | sort -V | grep -v r4 | grep -v bbb2404 | grep -v unstable | sed -n '$p' || true)"
+    CURRENT="$(curl_fetch -H "User-Agent: firefox" -H 'Accept: application/json' https://repology.org/api/v1/project/stfl | jq -r '.[].version' | sort -u | sort -V | grep -v r4 | grep -v bbb2404 | grep -v unstable | grep -v 2024\.12\.24 | sed -n '$p' || true)"
   elif [[ $PRGNAM == vuescan ]]; then
     CURRENT="$(curl_fetch https://raw.githubusercontent.com/Homebrew/homebrew-cask/master/Casks/v/vuescan.rb | sed -n '/version /p' | sed "s/^[[:space:]]*//;s/'//g" | sed 's/"//g' | cut -d ' ' -f2)"
   elif [[ $PRGNAM =~ ^zulu-openjdk[0-9]+$ ]] ; then
