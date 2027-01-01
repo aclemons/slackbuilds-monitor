@@ -337,7 +337,7 @@ fi
     elif [[ $REPO == noto-emoji ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | startswith("v201") or startswith("v202") | not))')"
     elif [[ $REPO == pnpm ]]; then
-      JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-alpha") or contains("-rc") or contains("-beta") | not))')"
+      JSON="$(printf '%s\n' "$JSON" | jq -r --arg major "${VERSION%%.*}" 'map(. | select(.tag_name | contains("-alpha") or contains("-rc") or contains("-beta") | not)) | map(select((.tag_name | ltrimstr("v") | split(".")[0] | tonumber) >= ($major | tonumber)))')"
     elif [[ $REPO == python-axolotl ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name == "v0.1.6" | not))')"
     elif [[ $REPO == osquery ]]; then
