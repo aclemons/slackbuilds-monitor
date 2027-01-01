@@ -277,7 +277,7 @@ fi
     )"
 
     case $PRGNAM in
-      appstream-glib|css-parser|disper|docker-cli|dropbear|exa|fwupd|fzf|imapfilter|jsawk|json-parser|libreadline-java|libjcat|libxmlb|newsboat|node-xoauth2|noto-emoji|pay-respects|python-axolotl|python-mysql-replication|qtpass|ruby-build|rustup|sslscan|svn-all-fast-export|slackrepo*|tagainijisho|unison|vtcol|skim)
+      appstream-glib|css-parser|ddbsh|disper|docker-cli|dropbear|exa|fwupd|fzf|imapfilter|jsawk|json-parser|libreadline-java|libjcat|libxmlb|newsboat|node-xoauth2|noto-emoji|pay-respects|python-axolotl|python-mysql-replication|qtpass|ruby-build|rustup|sslscan|svn-all-fast-export|slackrepo*|tagainijisho|unison|vtcol|skim)
         RESOURCE=tags
         FIELD=name
         ;;
