@@ -336,6 +336,8 @@ fi
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name == "v0.1.6" | not))')"
     elif [[ $REPO == osquery ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.prerelease != true))')"
+    elif [[ $REPO == qtpass ]]; then
+      JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.name | contains("-rc") | not))')"
     elif [[ $REPO == terraform-ls ]]; then
       JSON="$(printf '%s\n' "$JSON" | jq -r 'map(. | select(.tag_name | contains("-beta") | not))')"
     fi
