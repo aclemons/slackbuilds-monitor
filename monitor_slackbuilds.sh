@@ -154,7 +154,7 @@ fi
     CURRENT="$(w3m_fetch https://pkg.go.dev/golang.org/x/tools/gopls?tab=versions | sed -n '/Versions in this module/,$p' | sed 's/^v0$//' | sed -n '/^v/{s/^v//p;q}')"
   elif [[ $PRGNAM == jenkins ]]; then
     CURRENT="$(w3m_fetch "https://mirrors.jenkins.io/war-stable/" | sed '1,/^Parent Directory/d' | sed '1d' | sed -n '1p' | cut -d' ' -f1 | sed 's/\/$//')"
-  elif case "$PRGNAM" in haskell-*) true ;; pandoc) true ;; *) false ;; esac; then
+  elif case "$PRGNAM" in haskell-*) true ;; cabal-install) true ;; pandoc) true ;; *) false ;; esac; then
     HACKAGENAME="${PRGNAM#"haskell-"}"
     CURRENT="$(xmllint --xpath "string((//*[local-name()='item']/*[local-name()='title']/text())[1])" <(curl_fetch "https://hackage.haskell.org/package/$HACKAGENAME.rss") | cut -d ' ' -f1)"
     CURRENT="${CURRENT#"$HACKAGENAME"-}"
